@@ -114,6 +114,11 @@ section.view[hidden]{display:none}
 .seg input:focus-visible+label{outline:3px solid var(--pink);outline-offset:2px}
 #editBar{grid-column:1/-1;background:var(--ink);color:var(--bg);border-radius:10px;padding:10px 14px;font-weight:600}
 #editBar[hidden]{display:none}
+body.admin .owner-only{display:none!important}
+body.admin .result{grid-template-columns:repeat(3,minmax(0,1fr))}
+body.admin .result div:nth-child(2){border-left:0}
+body.admin .figs{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:620px){body.admin .result{grid-template-columns:minmax(0,1fr)}body.admin .result div+div{border-left:0;border-top:1.5px solid var(--ink)}body.admin .result div:nth-child(2){border-top:0}}
 </style>
 <section class="view" id="v-calc">
   <div class="wrap calc">
@@ -178,7 +183,7 @@ section.view[hidden]{display:none}
       <div class="check"><input type="checkbox" id="checked"><label for="checked">Checked in bank</label></div>
 
       <div class="result">
-        <div><span>All comm. (<i id="oRate">10%</i>)</span><b id="oAll">RM 0.00</b></div>
+        <div class="owner-only"><span>All comm. (<i id="oRate">10%</i>)</span><b id="oAll">RM 0.00</b></div>
         <div><span>Referrer comm. (<i id="oSplit">60%</i>)</span><b id="oComm">RM 0.00</b></div>
         <div><span>Extra (received − total)</span><b id="oExtra">RM 0.00</b></div>
         <div class="hot"><span>Pay to referrer</span><b id="oPay">RM 0.00</b></div>
@@ -247,7 +252,7 @@ td button{min-height:34px;padding:0 9px;font-size:13px;margin:1px 0}
   <div class="wrap">
     <div class="bar"><div style="flex:0 1 240px"><label for="pMonth">Issue month</label><input id="pMonth" type="month"></div></div>
     <div class="figs">
-      <div><span>Your all comm.</span><b id="pAll">RM 0.00</b></div>
+      <div class="owner-only"><span>Your all comm.</span><b id="pAll">RM 0.00</b></div>
       <div><span>Referrer payout</span><b id="pTot">RM 0.00</b></div>
       <div class="hot"><span>Still owed</span><b id="pOwed">RM 0.00</b></div>
       <div><span>Paid</span><b id="pPaid">RM 0.00</b></div>
@@ -390,6 +395,7 @@ function setMe(me){
   ME = me; $('login').hidden = true;
   $('whoami').textContent = me.u + (me.role === 'owner' ? ' · Owner' : ' · Admin');
   const owner = me.role === 'owner';
+  document.body.classList.toggle('admin', !owner);
   $('setTab').hidden = !owner;
   for (const id of ['rMotor','rOther','rSplit']) $(id).disabled = !owner;
   if (!owner && !$('v-set').hidden) showTab('calc');
