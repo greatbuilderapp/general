@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Great Builder General</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#041a24);--ice:light-dark(#dff1f7,#06222e);--ink:light-dark(#06222e,#e4f3f8);--mute:light-dark(#4a6470,#9bb7c2);--line:light-dark(#c4dde6,#1d4252);--card:light-dark(#f3fafc,#0a2b38);--pink:#ff2e7e;--pinkink:#fff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;line-height:1.05;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:10px;border:1.5px solid var(--ink);background:transparent;padding:0 16px;font-weight:600}
+button.pri{background:var(--pink);border-color:var(--pink);color:var(--pinkink)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+input,select,textarea{width:100%;min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);padding:8px 12px}
+input[type=checkbox]{width:22px;min-height:22px;accent-color:var(--pink)}
+label{display:block;font-size:13px;font-weight:600;color:var(--mute);margin-bottom:4px}
+small{color:var(--mute)}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0!important;padding:3px 0!important;padding-inline-start:8em!important;text-align:start!important}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-weight:600}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+header{background:var(--ice);padding:26px 0 0}
+header .top{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between}
+header h1{font-size:clamp(32px,5vw,48px)}
+header p{margin:6px 0 0;color:var(--mute)}
+.rules{display:flex;flex-wrap:wrap;gap:8px}
+.rules label{display:flex;align-items:center;gap:6px;margin:0;background:var(--ink);color:var(--ice);border-radius:12px;padding:6px 6px 6px 12px;font-size:14px}
+.rules input{width:64px;min-height:36px;background:transparent;color:inherit;border-color:#ffffff55;text-align:center;font-weight:600;padding:4px}
+nav{display:flex;gap:4px;margin-top:20px;overflow-x:auto}
+nav button{border:0;border-radius:10px 10px 0 0;background:transparent;flex:none}
+nav button[aria-selected=true]{background:var(--bg)}
+.userbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:-12px 0 14px;font-size:14px;color:var(--mute)}
+.userbar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.userbar button{min-height:36px;padding:0 14px;font-size:14px;flex:none}
+</style>
+<header>
+  <div class="wrap">
+    <div class="userbar"><span id="whoami"></span><button id="logoutBtn" type="button">Log out</button></div>
+    <div class="top">
+      <div>
+        <h1>Great Builder General</h1>
+        <p>Commission = gross premium × rate × referrer share. Boy and Too Car Insurance also keep the extra collected above the total amount.</p>
+      </div>
+      <div class="rules" aria-label="Commission rules">
+        <label>Motor <input id="rMotor" type="number" min="0" max="100" step="0.5" value="10">%</label>
+        <label>Others <input id="rOther" type="number" min="0" max="100" step="0.5" value="15">%</label>
+        <label>Referrer share <input id="rSplit" type="number" min="0" max="100" step="1" value="60">%</label>
+      </div>
+    </div>
+    <nav role="tablist">
+      <button role="tab" data-tab="calc" aria-selected="true">New case</button>
+      <button role="tab" data-tab="cases" aria-selected="false">Cases</button>
+      <button role="tab" data-tab="pay" aria-selected="false">Referrer payouts</button>
+      <button role="tab" data-tab="ren" aria-selected="false">Renewals</button>
+      <button role="tab" data-tab="set" aria-selected="false" id="setTab" hidden>Settings</button>
+      <button id="refreshBtn" style="margin-left:auto;flex:none;border:0;background:transparent;font-size:14px" title="Load the latest cases">↻ Refresh</button>
+
+    </nav>
+  </div>
+</header>
+
+<style>
+section.view{padding:28px 0 56px}
+section.view[hidden]{display:none}
+.calc{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:28px}
+@media(max-width:900px){.calc{grid-template-columns:minmax(0,1fr)}}
+.drop{border:2px dashed var(--line);border-radius:16px;padding:18px;background:var(--card);margin-bottom:14px}
+.drop.over{border-color:var(--pink)}
+.drop h3{font-size:20px}
+.drop small{display:block;margin:2px 0 10px}
+.drop .files{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:4px 6px 4px 12px;font-size:14px;max-width:100%}
+.chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip button{min-height:28px;padding:0 8px;border:0;font-size:16px}
+.pick{display:inline-flex;align-items:center;min-height:44px;border:1.5px solid var(--ink);border-radius:10px;padding:0 16px;font-weight:600;cursor:pointer}
+.pick input{display:none}
+#status{min-height:24px;color:var(--mute);margin:10px 0 0}
+#status.err{color:var(--pink)}
+.form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.form .two{grid-column:span 2}.form .full{grid-column:1/-1}
+.form h3{grid-column:1/-1;font-size:18px;margin-top:6px;padding-top:12px;border-top:1.5px solid var(--line)}
+.form h3:first-child{border:0;padding:0;margin:0}
+@media(max-width:620px){.form{grid-template-columns:repeat(2,minmax(0,1fr))}.form .two{grid-column:1/-1}}
+.check{display:flex;align-items:center;gap:10px;min-height:44px}
+.check label{margin:0;font-size:15px;color:var(--ink)}
+.result{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-radius:16px;overflow:hidden;border:1.5px solid var(--ink)}
+.result div{padding:12px 14px}
+.result div+div{border-left:1.5px solid var(--ink)}
+.result span{display:block;font-size:13px;color:var(--mute);font-weight:600}
+.result b{font-family:"Space Grotesk";font-size:clamp(20px,2.6vw,28px)}
+.result .hot{background:var(--pink);color:var(--pinkink)}
+.result .hot span{color:var(--pinkink);opacity:.85}
+@media(max-width:620px){.result{grid-template-columns:repeat(2,minmax(0,1fr))}.result div:nth-child(3){border-left:0}.result div:nth-child(n+3){border-top:1.5px solid var(--ink)}}
+.note{grid-column:1/-1;font-size:14px;background:var(--ice);border-radius:10px;padding:10px 12px;margin:0}
+.note:empty{display:none}
+.row{display:flex;flex-wrap:wrap;gap:10px;grid-column:1/-1}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg input{position:absolute;opacity:0;width:1px;height:1px}
+.seg label{margin:0;min-height:44px;display:flex;align-items:center;padding:0 16px;border:1.5px solid var(--line);border-radius:10px;color:var(--ink);font-size:15px;cursor:pointer}
+.seg input:checked+label{background:var(--pink);border-color:var(--pink);color:var(--pinkink)}
+.seg input:focus-visible+label{outline:3px solid var(--pink);outline-offset:2px}
+#editBar{grid-column:1/-1;background:var(--ink);color:var(--bg);border-radius:10px;padding:10px 14px;font-weight:600}
+#editBar[hidden]{display:none}
+</style>
+<section class="view" id="v-calc">
+  <div class="wrap calc">
+    <div>
+      <div class="drop" id="dPolicy">
+        <h3>1. Cover note or policy</h3>
+        <small>PDF or photos. Gives type, plate, policyholder, insurer and gross premium.</small>
+        <label class="pick">Choose files<input type="file" id="fPolicy" accept="application/pdf,image/*" multiple></label>
+        <div class="files" id="lPolicy"></div>
+      </div>
+      <div class="drop" id="dReceipt">
+        <h3>2. Customer payment receipt</h3>
+        <small>Bank transfer slip, screenshot or photo.</small>
+        <label class="pick">Choose files<input type="file" id="fReceipt" accept="application/pdf,image/*" multiple></label>
+        <div class="files" id="lReceipt"></div>
+      </div>
+      <div class="drop" id="dRoad">
+        <h3>3. Road tax</h3>
+        <small>Road tax receipt or JPJ screenshot. Gives the road tax amount and expiry date.</small>
+        <label class="pick">Choose files<input type="file" id="fRoad" accept="application/pdf,image/*" multiple></label>
+        <div class="files" id="lRoad"></div>
+      </div>
+      <button class="pri" id="readBtn" disabled>Read documents</button>
+      <p id="status" role="status"></p>
+    </div>
+
+    <form class="form" id="form" autocomplete="off">
+      <p id="editBar" hidden></p>
+      <h3>Referrer</h3>
+      <div><label for="refKind">Referrer</label><select id="refKind"><option value="BOY">1. Boy</option><option value="TOO CAR INSURANCE">2. Too Car Insurance</option><option value="AGENT">3. Agent</option></select></div>
+      <div class="two" id="agentBox" hidden><label for="agentName">Agent name</label><input id="agentName" list="refList" placeholder="Type the agent's name"><datalist id="refList"></datalist></div>
+      <p class="two" id="refHint" style="margin:0;align-self:center"><small>Pays commission + extra (received − total amount).</small></p>
+
+      <h3>Policy</h3>
+      <div><label for="ptype">Type</label><select id="ptype"><option>MOTOR</option><option>FIRE</option><option>PA</option><option>TRAVEL</option><option>OTHER</option></select></div>
+      <div><label for="plate">Car plate</label><input id="plate"></div>
+      <div><label for="insurer">Insurance company</label><input id="insurer" list="insList"><datalist id="insList"><option value="ZURICH"><option value="ALLIANZ"><option value="RHB"></datalist></div>
+      <div class="two"><label for="holder">Policy holder</label><input id="holder"></div>
+      <div><label for="issueDate">Issue date</label><input id="issueDate" type="date" required></div>
+      <div><label for="gross">Gross premium (RM)</label><input id="gross" type="number" min="0" step="0.01" required></div>
+      <div><label for="rate">Commission rate (%)</label><input id="rate" type="number" min="0" max="100" step="0.01"></div>
+      <div><label for="expiry">Expiry date</label><input id="expiry" type="date"></div>
+
+      <h3>Road tax</h3>
+      <div><label for="roadTax">Road tax (RM)</label><input id="roadTax" type="number" min="0" step="0.01"></div>
+      <div><label for="rtExpiry">Road tax expiry</label><input id="rtExpiry" type="date"></div>
+      <div></div>
+      <div class="full"><label>Customer wants us to renew road tax?</label>
+        <div class="seg" role="radiogroup">
+          <input type="radio" name="rtSvc" id="rtNo" value="" checked><label for="rtNo">No</label>
+          <input type="radio" name="rtSvc" id="rtSoft" value="soft"><label for="rtSoft">Soft copy · RM15</label>
+          <input type="radio" name="rtSvc" id="rtHard" value="hard"><label for="rtHard">Hard copy · RM30</label>
+        </div>
+      </div>
+
+      <h3>Customer payment</h3>
+      <div><label for="total">Insurance total (RM)</label><input id="total" type="number" min="0" step="0.01" placeholder="Incl. SST + stamp duty"></div>
+      <div class="two"><label>Total amount to collect</label><p id="oGrand" style="margin:0;min-height:44px;display:flex;align-items:center;font-family:'Space Grotesk';font-size:22px;font-weight:600">RM 0.00</p></div>
+      <div><label for="received">Received from customer (RM)</label><input id="received" type="number" min="0" step="0.01"></div>
+      <div><label for="recvDate">Date received</label><input id="recvDate" type="date"></div>
+      <div class="two"><label for="payer">Paid by / reference</label><input id="payer" placeholder="Name on transfer, receipt no."></div>
+      <div class="check"><input type="checkbox" id="checked"><label for="checked">Checked in bank</label></div>
+
+      <div class="result">
+        <div><span>All comm. (<i id="oRate">10%</i>)</span><b id="oAll">RM 0.00</b></div>
+        <div><span>Referrer comm. (<i id="oSplit">60%</i>)</span><b id="oComm">RM 0.00</b></div>
+        <div><span>Extra (received − total)</span><b id="oExtra">RM 0.00</b></div>
+        <div class="hot"><span>Pay to referrer</span><b id="oPay">RM 0.00</b></div>
+      </div>
+      <p class="note" id="aiNote"></p>
+      <div class="full"><label for="notes">Remarks</label><input id="notes" placeholder="e.g. ADD RM20, refund RM30"></div>
+      <div class="row">
+        <button class="pri" type="submit" id="saveBtn">Save case</button>
+        <button type="button" id="clearBtn">Clear</button>
+      </div>
+    </form>
+  </div>
+</section>
+
+<style>
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin-bottom:18px}
+.bar>div{flex:1 1 170px}
+.bar button{flex:none}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:13px;color:var(--mute);font-weight:600;padding:8px;border-bottom:1.5px solid var(--ink);white-space:nowrap}
+td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.tot td{border-top:1.5px solid var(--ink);font-weight:600}
+.tag{display:inline-block;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:600;border:1.5px solid currentColor;white-space:nowrap;margin:1px 0}
+.tag.hot{color:var(--pink)}.tag.ok{color:var(--mute)}
+td button{min-height:34px;padding:0 9px;font-size:13px;margin:1px 0}
+.empty{color:var(--mute);padding:28px 0}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:22px}
+.figs div{background:var(--ice);border-radius:14px;padding:14px 16px}
+.figs span{font-size:13px;color:var(--mute);font-weight:600}
+.figs b{display:block;font-family:"Space Grotesk";font-size:clamp(22px,3vw,32px)}
+.figs .hot{background:var(--pink);color:var(--pinkink)}.figs .hot span{color:var(--pinkink);opacity:.85}
+@media(max-width:700px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="view" id="v-cases" hidden>
+  <div class="wrap">
+    <div class="bar">
+      <div><label for="cMonth">Issue month</label><input id="cMonth" type="month"></div>
+      <div><label for="cRef">Referrer</label><select id="cRef"><option value="">All</option></select></div>
+      <div><label for="cStat">Show</label><select id="cStat"><option value="">All cases</option><option value="unchecked">Payment not checked</option><option value="owed">Referrer not paid</option><option value="norecv">Not received yet</option></select></div>
+      <div><label for="cFind">Search</label><input id="cFind" placeholder="Name or plate"></div>
+      <button id="cPdf">Download PDF</button>
+      <button id="cCsv">Download CSV</button>
+    </div>
+    <div class="figs">
+      <div><span>Cases</span><b id="cN">0</b></div>
+      <div><span>Gross premium</span><b id="cGross">RM 0.00</b></div>
+      <div><span>Received</span><b id="cRecv">RM 0.00</b></div>
+      <div class="hot"><span>Referrer payout</span><b id="cPay">RM 0.00</b></div>
+    </div>
+    <div class="scroll" id="caseWrap"></div>
+  </div>
+</section>
+
+<style>
+.ref{border:1.5px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+.ref .hd{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.ref h3{font-size:22px}
+.track{height:12px;background:var(--ice);border-radius:6px;overflow:hidden;margin:10px 0 6px;display:flex}
+.track i{display:block;height:100%}
+.track .p{background:var(--mute)}.track .o{background:var(--pink)}
+.ref .acts{display:flex;flex-wrap:wrap;gap:8px}
+.ref .acts button{min-height:40px;font-size:14px}
+</style>
+<section class="view" id="v-pay" hidden>
+  <div class="wrap">
+    <div class="bar"><div style="flex:0 1 240px"><label for="pMonth">Issue month</label><input id="pMonth" type="month"></div></div>
+    <div class="figs">
+      <div><span>Your all comm.</span><b id="pAll">RM 0.00</b></div>
+      <div><span>Referrer payout</span><b id="pTot">RM 0.00</b></div>
+      <div class="hot"><span>Still owed</span><b id="pOwed">RM 0.00</b></div>
+      <div><span>Paid</span><b id="pPaid">RM 0.00</b></div>
+    </div>
+    <div id="payWrap"></div>
+  </div>
+</section>
+
+<section class="view" id="v-ren" hidden>
+  <div class="wrap">
+    <div class="bar"><div style="flex:0 1 240px"><label for="rMonth">Expiring in</label><input id="rMonth" type="month"></div></div>
+    <div id="renWrap"></div>
+  </div>
+</section>
+
+<style>
+.sets{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px}
+.card{border:1.5px solid var(--line);border-radius:16px;padding:20px;display:grid;gap:12px;align-content:start}
+.card h3{font-size:22px}
+.card p{margin:0}
+.card label{margin:0}
+.ulist{display:grid;gap:8px}
+.ulist div{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:6px 0}
+.ulist button{min-height:36px;font-size:13px}
+.keyok{color:#1a8a4a;font-weight:600}
+</style>
+<section class="view" id="v-set" hidden>
+  <div class="wrap sets">
+    <form class="card" id="keyForm" autocomplete="off">
+      <h3>AI API key</h3>
+      <p id="keyStatus">Checking…</p>
+      <div><label for="apiKeyIn">New API key (OpenAI or Claude)</label><input id="apiKeyIn" type="password" autocomplete="off" placeholder="sk-…"></div>
+      <div><label for="modelIn">OpenAI model</label><input id="modelIn" autocomplete="off" autocapitalize="none" placeholder="gpt-5.5"></div>
+      <div class="row"><button class="pri" type="submit">Save key</button><button type="button" id="keyClear">Remove key</button></div>
+      <small>Only the owner can see this. The key stays on your Google account and is never shown again; admins never see it. Leave the key box empty to change only the model.</small>
+    </form>
+    <div class="card">
+      <h3>Logins</h3>
+      <div class="ulist" id="userList"></div>
+      <form id="userForm" autocomplete="off" style="display:grid;gap:10px">
+        <div><label for="nuUser">Admin username</label><input id="nuUser" autocapitalize="none" autocomplete="off"></div>
+        <div><label for="nuPass">Admin password (6+ characters)</label><input id="nuPass" type="password" autocomplete="new-password"></div>
+        <button class="pri" type="submit">Add admin / reset password</button>
+      </form>
+    </div>
+    <form class="card" id="pwForm" autocomplete="off">
+      <h3>Change my password</h3>
+      <div><label for="pwOld">Current password</label><input id="pwOld" type="password" autocomplete="current-password"></div>
+      <div><label for="pwNew">New password (6+ characters)</label><input id="pwNew" type="password" autocomplete="new-password"></div>
+      <button class="pri" type="submit">Change password</button>
+    </form>
+  </div>
+</section>
+
+<style>
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;z-index:9}
+#toast.on{opacity:1}
+#dbWarn{background:var(--pink);color:var(--pinkink);padding:8px 20px;text-align:center;font-weight:600}
+#dbWarn[hidden]{display:none}
+</style>
+<div id="dbWarn" hidden></div>
+<style>
+#login{position:fixed;inset:0;background:var(--ice);display:grid;place-items:center;z-index:20;padding:20px;overflow:auto}
+#login[hidden]{display:none}
+#login form{background:var(--bg);border-radius:18px;padding:28px;width:min(400px,100%);display:grid;gap:12px;box-shadow:0 10px 40px #06222e22}
+#login h2{font-size:30px}
+#login .sub{margin:0 0 4px;color:var(--mute)}
+#loginErr{color:var(--pink);min-height:22px;margin:0;font-size:14px}
+#login label{margin:0}
+</style>
+<div id="login" hidden>
+  <form id="loginForm" autocomplete="on">
+    <h2>Great Builder General</h2>
+    <p class="sub" id="loginSub">Log in to continue.</p>
+    <div><label for="lgUser">Username</label><input id="lgUser" autocomplete="username" autocapitalize="none" required></div>
+    <div><label for="lgPass">Password</label><input id="lgPass" type="password" autocomplete="current-password" required></div>
+    <div id="lgConfirmBox" hidden><label for="lgConfirm">Confirm password</label><input id="lgConfirm" type="password" autocomplete="new-password"></div>
+    <button class="pri" type="submit" id="lgBtn">Log in</button>
+    <p id="loginErr" role="alert"></p>
+  </form>
+</div>
+<div id="toast" role="status"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const RM = n => 'RM ' + (Number(n)||0).toLocaleString('en-MY',{minimumFractionDigits:2,maximumFractionDigits:2});
+const r2 = n => Math.round((Number(n)||0)*100)/100;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2,'0');
+const ymd = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today = () => ymd(new Date());
+const thisMonth = () => today().slice(0,7);
+const monthName = m => { if(!m) return ''; const [y,mo]=m.split('-').map(Number); return new Date(y,mo-1,1).toLocaleString('en-MY',{month:'long',year:'numeric'}); };
+const dmy = s => s ? s.split('-').reverse().join('/') : '';
+const okDate = s => typeof s==='string' && /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : '';
+const numOrNull = v => (v===''||v==null||!isFinite(Number(v))) ? null : r2(v);
+const toast = t => { const e=$('toast'); e.textContent=t; e.classList.add('on'); clearTimeout(toast.t); toast.t=setTimeout(()=>e.classList.remove('on'),2800); };
+
+let cfg = { motor:10, other:15, split:60, refTypes:{} };
+let cases = [], editId = null, rateManual = false, TOKEN = '', ME = null;
+try { TOKEN = localStorage.getItem('gbToken') || ''; } catch(e){}
+/* server calls (Google Apps Script) */
+const API_URL = 'https://script.google.com/macros/s/AKfycbxV9EFlqAN1CmB7EX8TKpvbOzb6Yo-2iVOyp6bl8q4GK0UA0imj4ha0Tpy-7pm2c6Im/exec';
+async function api(fn, ...args){
+  let r;
+  try {
+    const resp = await fetch(API_URL, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ fn, args: [...(OPEN_FNS.has(fn) ? [] : [TOKEN]), ...args] }) });
+    r = await resp.json();
+  } catch(e) { throw new Error('Cannot reach the server. Check your internet and try again.'); }
+  if (r && r.ok) return r.data;
+  const m = (r && r.error) || 'Unknown error';
+  if (m === 'auth') { showLogin('Please log in again.'); throw new Error('PIN needed'); }
+  throw new Error(m);
+}
+const OPEN_FNS = new Set(['apiSetupStatus','apiSetup','apiLogin']);
+async function loadAll(){
+  try {
+    const [list, s] = await Promise.all([api('apiList'), api('apiGetSettings')]);
+    cases = list || []; cfg = { ...cfg, ...s }; $('dbWarn').hidden = true; applyCfg(); renderAll();
+  } catch(e){ if (e.message !== 'PIN needed') { $('dbWarn').textContent = 'Could not load cases: ' + e.message; $('dbWarn').hidden = false; } }
+}
+/* login */
+let SETUP = false;
+async function showLogin(msg){
+  ME = null; TOKEN = ''; try { localStorage.removeItem('gbToken'); } catch(e){}
+  $('login').hidden = false; $('loginErr').textContent = msg || '';
+  try { SETUP = (await api('apiSetupStatus')).needsSetup; } catch(e){ $('loginErr').textContent = e.message; }
+  $('loginSub').textContent = SETUP ? 'First time here: create the owner login for this app.' : 'Log in to continue.';
+  $('lgConfirmBox').hidden = !SETUP; $('lgBtn').textContent = SETUP ? 'Create owner login' : 'Log in';
+  $('lgPass').autocomplete = SETUP ? 'new-password' : 'current-password';
+  setTimeout(()=>$('lgUser').focus(), 50);
+}
+function setMe(me){
+  ME = me; $('login').hidden = true;
+  $('whoami').textContent = me.u + (me.role === 'owner' ? ' · Owner' : ' · Admin');
+  const owner = me.role === 'owner';
+  $('setTab').hidden = !owner;
+  for (const id of ['rMotor','rOther','rSplit']) $(id).disabled = !owner;
+  if (!owner && !$('v-set').hidden) showTab('calc');
+  loadAll(); if (owner) loadSettings();
+}
+$('loginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const u = $('lgUser').value.trim(), p = $('lgPass').value;
+  if (SETUP && p !== $('lgConfirm').value) { $('loginErr').textContent = 'The two passwords do not match.'; return; }
+  $('loginErr').textContent = SETUP ? 'Creating…' : 'Checking…'; $('lgBtn').disabled = true;
+  try {
+    const r = await api(SETUP ? 'apiSetup' : 'apiLogin', u, p);
+    TOKEN = r.token; try { localStorage.setItem('gbToken', TOKEN); } catch(err){}
+    $('lgPass').value = ''; $('lgConfirm').value = ''; $('loginErr').textContent = '';
+    setMe({ u: r.u, role: r.role });
+  } catch(err){ $('loginErr').textContent = err.message; }
+  finally { $('lgBtn').disabled = false; }
+});
+async function boot(){
+  if (!TOKEN) { showLogin(''); return; }
+  try { setMe(await api('apiMe')); } catch(e){ if (e.message !== 'PIN needed') showLogin(e.message); }
+}
+$('refreshBtn').addEventListener('click', () => { loadAll(); toast('Refreshed.'); });
+$('logoutBtn').addEventListener('click', async () => { try { await api('apiLogout'); } catch(e){} cases=[]; renderAll(); showLogin('Logged out.'); });
+
+/* settings (owner) */
+async function loadSettings(){
+  try {
+    const [k, us] = await Promise.all([api('apiKeyStatus'), api('apiUsers')]);
+    showKey(k); showUsers(us);
+  } catch(e){ if (e.message !== 'PIN needed') toast('Could not load settings: ' + e.message); }
+}
+function showKey(k){
+  const s = $('keyStatus'); s.innerHTML = '';
+  const b = document.createElement('span');
+  b.className = k.set ? 'keyok' : ''; b.style.color = k.set ? '' : 'var(--pink)'; b.style.fontWeight = '600';
+  b.textContent = k.set ? (k.provider === 'claude' ? 'Claude' : 'OpenAI') + ' key saved (ends in …' + k.last4 + '), model ' + k.model + '. Read documents is ready.' : 'No key yet. Read documents will not work until you add one.';
+  s.appendChild(b);
+  $('modelIn').value = k.provider === 'openai' ? k.model : '';
+}
+function showUsers(us){
+  $('userList').innerHTML = us.map(x => '<div><span><b>' + esc(x.u) + '</b> <small>' + (x.role === 'owner' ? 'Owner' : 'Admin') + '</small></span>' + (x.role === 'owner' ? '' : '<button type="button" data-rm="' + esc(x.u) + '">Remove</button>') + '</div>').join('');
+}
+$('keyForm').addEventListener('submit', async e => {
+  e.preventDefault(); const k = $('apiKeyIn').value.trim(), md = $('modelIn').value.trim();
+  if (!k && !md) { toast('Paste the API key first.'); return; }
+  try { showKey(await api('apiSetApiKey', k, md)); $('apiKeyIn').value = ''; toast(k ? 'API key saved.' : 'Model saved.'); } catch(err){ toast(err.message); }
+});
+$('keyClear').addEventListener('click', async () => {
+  if ($('keyClear').dataset.sure !== '1') { $('keyClear').dataset.sure = '1'; $('keyClear').textContent = 'Tap again to remove'; setTimeout(()=>{ $('keyClear').dataset.sure=''; $('keyClear').textContent='Remove key'; }, 3000); return; }
+  try { showKey(await api('apiSetApiKey', '')); toast('API key removed.'); } catch(err){ toast(err.message); }
+});
+$('userForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  try { await api('apiAddUser', $('nuUser').value, $('nuPass').value); toast('Login saved for ' + $('nuUser').value.trim().toLowerCase() + '.'); $('nuUser').value=''; $('nuPass').value=''; showUsers(await api('apiUsers')); }
+  catch(err){ toast(err.message); }
+});
+$('userList').addEventListener('click', async e => {
+  const b = e.target.closest('button[data-rm]'); if (!b) return;
+  if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Tap again'; setTimeout(()=>{ b.dataset.sure=''; b.textContent='Remove'; }, 3000); return; }
+  try { await api('apiRemoveUser', b.dataset.rm); showUsers(await api('apiUsers')); toast('Removed.'); } catch(err){ toast(err.message); }
+});
+$('pwForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  try { await api('apiChangePassword', $('pwOld').value, $('pwNew').value); $('pwOld').value=''; $('pwNew').value=''; toast('Password changed.'); } catch(err){ toast(err.message); }
+});
+const b64 = blob => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = rej; r.readAsDataURL(blob); });
+const files = { policy: [], receipt: [], roadtax: [] };
+const listId = { policy:'lPolicy', receipt:'lReceipt', roadtax:'lRoad' };
+const hasFiles = () => files.policy.length || files.receipt.length || files.roadtax.length;
+
+/* tabs */
+document.querySelectorAll('nav button[data-tab]').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
+function showTab(t){
+  document.querySelectorAll('nav button[data-tab]').forEach(x => x.setAttribute('aria-selected', x.dataset.tab===t));
+  document.querySelectorAll('section.view').forEach(s => s.hidden = s.id !== 'v-'+t);
+}
+
+/* rules */
+function applyCfg(){ $('rMotor').value=cfg.motor; $('rOther').value=cfg.other; $('rSplit').value=cfg.split; calc(); }
+for (const [id,k] of [['rMotor','motor'],['rOther','other'],['rSplit','split']])
+  $(id).addEventListener('change', e => { cfg[k] = Math.min(100, Math.max(0, Number(e.target.value)||0)); applyCfg(); saveCfg(); });
+const saveCfg = () => api('apiSaveSettings', { motor: cfg.motor, other: cfg.other, split: cfg.split }).catch(e=>toast('Could not save rates: '+e.message));
+
+/* maths — same as the Excel: gross × rate × share; runner also keeps received − total */
+function compute(c){
+  const rate = c.rate != null ? c.rate : (c.ptype==='MOTOR' ? cfg.motor : cfg.other);
+  const split = c.referrer ? (c.split != null ? c.split : cfg.split) : 0;
+  const all = r2((c.gross||0) * rate/100);
+  const comm = r2(all * split/100);
+  const fee = c.rtFee || 0;
+  const grand = (c.total != null || c.roadTax != null || fee) ? r2((c.total||0) + (c.roadTax||0) + fee) : null;
+  const extra = (c.received != null && grand != null) ? r2(c.received - grand) : 0;
+  const pay = c.referrer ? r2(comm + (c.refType==='runner' ? extra : 0)) : 0;
+  return { rate, split, all, comm, extra, pay, grand, fee };
+}
+function formCase(){
+  const kind = $('refKind').value;
+  const referrer = kind === 'AGENT' ? $('agentName').value.trim().toUpperCase() : kind;
+  return {
+    referrer, refKind: kind, refType: (kind === 'BOY' || kind === 'TOO CAR INSURANCE') ? 'runner' : 'agent',
+    ptype: $('ptype').value, plate: $('plate').value.trim().toUpperCase(), insurer: $('insurer').value.trim().toUpperCase(),
+    holder: $('holder').value.trim().toUpperCase(), issueDate: $('issueDate').value, expiry: $('expiry').value,
+    gross: numOrNull($('gross').value), rate: rateManual ? numOrNull($('rate').value) : null,
+    roadTax: numOrNull($('roadTax').value), rtExpiry: $('rtExpiry').value, rtSvc: rtSvcVal(), rtFee: RT_FEE[rtSvcVal()] || 0,
+    total: numOrNull($('total').value), received: numOrNull($('received').value), recvDate: $('recvDate').value,
+    payer: $('payer').value.trim(), checked: $('checked').checked, notes: $('notes').value.trim()
+  };
+}
+function calc(){
+  const c = formCase(); const o = compute(c);
+  if (!rateManual) $('rate').value = o.rate;
+  $('oRate').textContent = o.rate + '%';
+  $('oSplit').textContent = (c.referrer ? o.split : 0) + '%';
+  $('oAll').textContent = RM(o.all); $('oComm').textContent = RM(o.comm);
+  $('oExtra').textContent = RM(o.extra) + (c.refType==='runner' ? '' : ' ');
+  $('oPay').textContent = RM(o.pay);
+  $('oGrand').textContent = o.grand != null ? RM(o.grand) + ((c.roadTax || o.fee) ? '  (insurance ' + RM(c.total) + (c.roadTax ? ' + road tax ' + RM(c.roadTax) : '') + (o.fee ? ' + ' + (c.rtSvc==='hard'?'hard':'soft') + ' copy ' + RM(o.fee) : '') + ')' : '') : '—';
+}
+$('form').addEventListener('input', e => {
+  if (e.target.id==='rate') rateManual = $('rate').value !== '';
+  if (e.target.id==='ptype') rateManual = false;
+  if (e.target.id==='refKind') refUI();
+  if (e.target.id==='issueDate' && $('issueDate').value && !$('expiry').dataset.touched) $('expiry').value = defExpiry($('issueDate').value);
+  if (e.target.id==='expiry') $('expiry').dataset.touched = '1';
+  calc();
+});
+function refUI(){
+  const k = $('refKind').value;
+  $('agentBox').hidden = k !== 'AGENT';
+  $('refHint').hidden = k === 'AGENT';
+  if (k === 'AGENT') $('agentName').focus();
+}
+const RT_FEE = { soft: 15, hard: 30 };
+const rtSvcVal = () => (document.querySelector('input[name=rtSvc]:checked') || {}).value || '';
+const grandOf = c => c.grand != null ? c.grand : ((c.total!=null || c.roadTax!=null || c.rtFee) ? r2((c.total||0)+(c.roadTax||0)+(c.rtFee||0)) : null);
+function defExpiry(s){ const [y,m,d]=s.split('-').map(Number); const t=new Date(y+1,m-1,d); t.setDate(t.getDate()-1); return ymd(t); }
+
+/* files */
+function renderFiles(kind){
+  $(listId[kind]).innerHTML = files[kind].map((f,i)=>`<span class="chip"><span>${esc(f.name)}</span><button type="button" data-k="${kind}" data-i="${i}" aria-label="Remove">×</button></span>`).join('');
+  $('readBtn').disabled = !hasFiles();
+}
+document.addEventListener('click', e => { const b = e.target.closest('.chip button'); if(!b) return; files[b.dataset.k].splice(+b.dataset.i,1); renderFiles(b.dataset.k); });
+function addFiles(kind, list){ for (const f of list) if (f.type==='application/pdf' || f.type.startsWith('image/')) files[kind].push(f); renderFiles(kind); }
+$('fPolicy').addEventListener('change', e => { addFiles('policy', e.target.files); e.target.value=''; });
+$('fReceipt').addEventListener('change', e => { addFiles('receipt', e.target.files); e.target.value=''; });
+$('fRoad').addEventListener('change', e => { addFiles('roadtax', e.target.files); e.target.value=''; });
+for (const [id,kind] of [['dPolicy','policy'],['dReceipt','receipt'],['dRoad','roadtax']]) {
+  const d = $(id);
+  d.addEventListener('dragover', e => { e.preventDefault(); d.classList.add('over'); });
+  d.addEventListener('dragleave', () => d.classList.remove('over'));
+  d.addEventListener('drop', e => { e.preventDefault(); d.classList.remove('over'); addFiles(kind, e.dataTransfer.files); });
+}
+
+/* to JPEG pages */
+if (window.pdfjsLib) { try { pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'; } catch(e){} }
+const canvasBlob = c => new Promise(r => c.toBlob(r, 'image/jpeg', 0.85));
+async function imgToBlob(file){
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=rej; i.src=url; });
+    const s = Math.min(1, 1600/Math.max(img.width, img.height));
+    const c = document.createElement('canvas'); c.width=Math.round(img.width*s); c.height=Math.round(img.height*s);
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+    return await canvasBlob(c);
+  } finally { URL.revokeObjectURL(url); }
+}
+async function pdfToBlobs(file, max){
+  if (!window.pdfjsLib) throw new Error('PDF reader did not load. Try a screenshot instead.');
+  const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+  const out = [];
+  for (let p=1; p<=Math.min(pdf.numPages, max); p++){
+    const page = await pdf.getPage(p);
+    const v0 = page.getViewport({ scale: 1 });
+    const vp = page.getViewport({ scale: Math.min(2, 1600/Math.max(v0.width, v0.height)) });
+    const c = document.createElement('canvas'); c.width=vp.width; c.height=vp.height;
+    const ctx = c.getContext('2d'); ctx.fillStyle='#fff'; ctx.fillRect(0,0,c.width,c.height);
+    await page.render({ canvasContext: ctx, viewport: vp }).promise;
+    out.push(await canvasBlob(c));
+  }
+  return { blobs: out, total: pdf.numPages };
+}
+async function toBlobs(list, maxPages){
+  const out = []; let skipped = 0;
+  for (const f of list){
+    if (out.length >= maxPages) { skipped++; continue; }
+    if (f.type === 'application/pdf') { const r = await pdfToBlobs(f, maxPages - out.length); out.push(...r.blobs); skipped += r.total - r.blobs.length; }
+    else out.push(await imgToBlob(f));
+  }
+  return { blobs: out, skipped };
+}
+
+/* read with Claude, 4 pages per request */
+const status = (t, err) => { const s=$('status'); s.textContent=t; s.classList.toggle('err', !!err); };
+$('readBtn').addEventListener('click', async () => {
+  $('readBtn').disabled = true;
+  try {
+    status('Preparing pages…');
+    const rec = await toBlobs(files.receipt, 2), rt = await toBlobs(files.roadtax, 2), pol = await toBlobs(files.policy, 12);
+    const pages = [...rec.blobs.map(b=>({b,src:'RECEIPT'})), ...rt.blobs.map(b=>({b,src:'ROADTAX'})), ...pol.blobs.map(b=>({b,src:'POLICY'}))];
+    if (!pages.length) throw new Error('Add at least one file.');
+    status('Reading ' + pages.length + ' page' + (pages.length>1?'s':'') + '… (about 10–30 seconds)');
+    const payload = []; for (const p of pages) payload.push({ src: p.src, data: await b64(p.b) });
+    const results = [await api('apiRead', payload)];
+    const first = k => { for (const r of results) if (r[k]!==null && r[k]!==undefined && r[k]!=='') return r[k]; return null; };
+    const v = {}; for (const k of ['type','carPlate','holder','insurer','issueDate','expiryDate','grossPremium','totalAmount','roadTaxAmount','roadTaxExpiry','receivedAmount','receivedDate','payer']) v[k]=first(k);
+    if (v.type && [...$('ptype').options].some(o=>o.value===String(v.type).toUpperCase())) { $('ptype').value = String(v.type).toUpperCase(); rateManual = false; }
+    if (v.carPlate) $('plate').value = String(v.carPlate).toUpperCase().replace(/\s+/g,'');
+    if (v.holder) $('holder').value = String(v.holder).toUpperCase();
+    if (v.insurer) $('insurer').value = String(v.insurer).toUpperCase();
+    if (okDate(v.issueDate)) $('issueDate').value = v.issueDate;
+    if (okDate(v.expiryDate)) { $('expiry').value = v.expiryDate; $('expiry').dataset.touched='1'; }
+    else if ($('issueDate').value && !$('expiry').value) $('expiry').value = defExpiry($('issueDate').value);
+    if (numOrNull(v.grossPremium)!=null) $('gross').value = numOrNull(v.grossPremium);
+    if (numOrNull(v.totalAmount)!=null) $('total').value = numOrNull(v.totalAmount);
+    if (numOrNull(v.roadTaxAmount)!=null) $('roadTax').value = numOrNull(v.roadTaxAmount);
+    if (okDate(v.roadTaxExpiry)) $('rtExpiry').value = v.roadTaxExpiry;
+    if (numOrNull(v.receivedAmount)!=null) $('received').value = numOrNull(v.receivedAmount);
+    if (okDate(v.receivedDate)) $('recvDate').value = v.receivedDate;
+    if (v.payer) $('payer').value = String(v.payer);
+    calc();
+    const notes = results.map(r=>r.notes).filter(Boolean);
+    if (pol.skipped) notes.push(`Only the first 12 policy pages were read.`);
+    $('aiNote').textContent = notes.join(' ');
+    status('Done. Check the figures, add the referrer and save.');
+  } catch (e) {
+    if (e && e.message === 'PIN needed') status(''); else status('Could not read the documents: ' + (e && e.message || e), true);
+  } finally { $('readBtn').disabled = !hasFiles(); }
+});
+
+/* save / edit */
+function clearForm(){
+  $('form').reset(); editId = null; rateManual = false; delete $('expiry').dataset.touched;
+  $('editBar').hidden = true; $('saveBtn').textContent = 'Save case'; $('aiNote').textContent = ''; status('');
+  files.policy = []; files.receipt = []; files.roadtax = []; renderFiles('policy'); renderFiles('receipt'); renderFiles('roadtax'); refUI(); calc();
+}
+$('clearBtn').addEventListener('click', clearForm);
+function loadCase(c){
+  clearForm(); editId = c.id;
+  const set = (id,v) => { $(id).value = v ?? ''; };
+  const kind = !c.referrer ? 'BOY' : (c.referrer==='BOY' || c.referrer==='TOO CAR INSURANCE') ? c.referrer : 'AGENT';
+  set('refKind', kind); set('agentName', kind==='AGENT' ? c.referrer : ''); refUI(); set('ptype', c.ptype||'MOTOR'); set('plate', c.plate); set('insurer', c.insurer);
+  set('holder', c.holder); set('issueDate', c.issueDate); set('expiry', c.expiry); set('gross', c.gross); set('total', c.total); set('roadTax', c.roadTax); set('rtExpiry', c.rtExpiry);
+  { const r = document.querySelector('input[name=rtSvc][value="' + (c.rtSvc==='soft'||c.rtSvc==='hard' ? c.rtSvc : '') + '"]'); if (r) r.checked = true; }
+  set('received', c.received); set('recvDate', c.recvDate); set('payer', c.payer); set('notes', c.notes);
+  $('checked').checked = !!c.checked;
+  rateManual = c.rate != null; if (rateManual) set('rate', c.rate);
+  if (c.expiry) $('expiry').dataset.touched = '1';
+  $('editBar').textContent = 'Editing: ' + (c.holder || c.plate || 'case') + ' — saving will update it.'; $('editBar').hidden = false;
+  $('saveBtn').textContent = 'Update case';
+  calc(); showTab('calc'); window.scrollTo({top:0, behavior:'smooth'});
+}
+$('form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const c = formCase();
+  if (!c.issueDate || c.gross == null) { toast('Issue date and gross premium are needed.'); return; }
+  if (c.refKind === 'AGENT' && !c.referrer) { toast("Type the agent's name."); $('agentName').focus(); return; }
+  const old = editId ? cases.find(x=>x.id===editId) : null;
+  const o = compute({ ...c, split: old && old.referrer && old.split > 0 ? old.split : null });
+  const doc = { ...c, rate: o.rate, split: o.split, all: o.all, comm: o.comm, extra: o.extra, pay: o.pay, grand: o.grand,
+    paid: old ? !!old.paid : false, paidDate: old ? (old.paidDate||'') : '', checkedDate: c.checked ? (old && old.checkedDate || today()) : '',
+    files: old && Array.isArray(old.files) ? old.files.slice() : [], created: old ? old.created : Date.now(), updated: Date.now() };
+  if (!c.referrer) { doc.paid = false; doc.paidDate = ''; }
+  const id = editId || ('c' + Date.now().toString(36) + Math.random().toString(36).slice(2,6));
+  $('saveBtn').disabled = true;
+  try {
+    const all = [...files.receipt.map(f=>[f,'receipt']), ...files.roadtax.map(f=>[f,'roadtax']), ...files.policy.map(f=>[f,'policy'])];
+    for (const [f,kind] of all) {
+      if (f.size > 15*1024*1024) { toast(f.name + ' is too big to keep (over 15 MB).'); continue; }
+      try { status('Saving ' + f.name + '…'); const a = await api('apiSaveFile', f.name, f.type, await b64(f), kind); doc.files.push(a); } catch(err){ toast('Could not keep ' + f.name + ': ' + err.message); }
+    }
+    status('');
+    doc.id = id; await api('apiSave', doc);
+    const i = cases.findIndex(x=>x.id===id); if (i>=0) cases[i] = doc; else cases.push(doc); renderAll();
+    toast((editId?'Updated':'Saved') + (c.referrer ? ' · ' + RM(o.pay) + ' to ' + c.referrer : ''));
+    clearForm();
+  } catch(err){ toast('Could not save: ' + err.message); }
+  finally { $('saveBtn').disabled = false; }
+});
+const stripId = c => { const { id, ...rest } = c; return rest; };
+async function upd(c, patch){
+  const doc = { ...c, ...patch, updated: Date.now() };
+  try { await api('apiSave', doc); const i = cases.findIndex(x=>x.id===c.id); if (i>=0) cases[i] = doc; renderAll(); }
+  catch(err){ toast('Could not update: ' + err.message); }
+}
+
+/* cases list */
+['cMonth','cRef','cStat','cFind'].forEach(id => $(id).addEventListener('input', renderCases));
+const refNames = () => [...new Set(cases.map(c=>c.referrer).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+function caseRows(){
+  const m=$('cMonth').value, r=$('cRef').value, s=$('cStat').value, q=$('cFind').value.trim().toLowerCase();
+  return cases.filter(c => (!m || (c.issueDate||'').startsWith(m)) && (!r || c.referrer===r) &&
+    (!s || (s==='unchecked' && !c.checked) || (s==='owed' && c.referrer && !c.paid) || (s==='norecv' && c.received==null)) &&
+    (!q || [c.holder,c.plate,c.payer,c.referrer].join(' ').toLowerCase().includes(q)))
+    .sort((a,b)=>(a.issueDate||'').localeCompare(b.issueDate||'') || a.created-b.created);
+}
+const fileLinks = c => (c.files||[]).filter(f=>f && typeof f.url==='string' && /^https:\/\//.test(f.url)).map(f=>`<a href="${esc(f.url)}" target="_blank" rel="noopener">${f.kind==='receipt'?'Receipt':f.kind==='roadtax'?'Road tax':'Policy'}</a>`).join(' · ');
+function renderCases(){
+  const rows = caseRows();
+  const sum = k => rows.reduce((a,c)=>a+(Number(c[k])||0),0);
+  $('cN').textContent = rows.length; $('cGross').textContent = RM(sum('gross')); $('cRecv').textContent = RM(sum('received')); $('cPay').textContent = RM(sum('pay'));
+  if (!rows.length) { $('caseWrap').innerHTML = `<p class="empty">${cases.length?'No cases match.':'No cases yet. Add one in New case.'}</p>`; return; }
+  $('caseWrap').innerHTML = `<table class="stack"><thead><tr><th>No</th><th>Issue date</th><th>Policy</th><th>Referrer</th><th class="n">Gross</th><th class="n">Comm.</th><th class="n">Total / received</th><th class="n">Extra</th><th class="n">Payout</th><th>Status</th><th></th></tr></thead><tbody>` +
+    rows.map((c,i)=>`<tr><td>${i+1}</td><td>${esc(dmy(c.issueDate))}</td><td><b>${esc(c.holder||'-')}</b><br><small>${esc([c.ptype,c.plate,c.insurer].filter(Boolean).join(' · '))}</small>${c.notes?'<br><small>'+esc(c.notes)+'</small>':''}${fileLinks(c)?'<br><small>'+fileLinks(c)+'</small>':''}</td>
+      <td>${esc(c.referrer||'—')}${c.referrer?'<br><small>'+(c.refType==='runner'?'Runner':'Agent')+'</small>':''}</td>
+      <td class="n">${RM(c.gross)}</td><td class="n">${RM(c.comm)}<br><small>${esc(c.rate)}% × ${esc(c.split)}%</small></td>
+      <td class="n">${grandOf(c)!=null?RM(grandOf(c)):'—'}${c.roadTax?'<br><small>incl. road tax '+RM(c.roadTax)+'</small>':''}${c.rtFee?'<br><small>+ '+(c.rtSvc==='hard'?'hard':'soft')+' copy '+RM(c.rtFee)+'</small>':''}<br><small>${c.received!=null?RM(c.received)+(c.recvDate?' · '+esc(dmy(c.recvDate)):''):'not received'}</small></td>
+      <td class="n">${c.refType==='runner'?RM(c.extra):'—'}</td><td class="n"><b>${c.referrer?RM(c.pay):'—'}</b></td>
+      <td><span class="tag ${c.checked?'ok':'hot'}">${c.checked?'Checked':'Not checked'}</span>${c.referrer?`<br><span class="tag ${c.paid?'ok':'hot'}">${c.paid?'Paid':'Owed'}</span>`:''}</td>
+      <td><button data-a="chk" data-id="${esc(c.id)}">${c.checked?'Uncheck':'Checked'}</button>${c.referrer?` <button data-a="paid" data-id="${esc(c.id)}">${c.paid?'Unpay':'Paid'}</button>`:''} <button data-a="edit" data-id="${esc(c.id)}">Edit</button> <button data-a="del" data-id="${esc(c.id)}">Delete</button></td></tr>`).join('') +
+    `<tr class="tot"><td></td><td>Total</td><td>${rows.length} cases</td><td></td><td class="n">${RM(sum('gross'))}</td><td class="n">${RM(sum('comm'))}</td><td class="n">${RM(sum('received'))}</td><td class="n">${RM(rows.filter(c=>c.refType==='runner').reduce((a,c)=>a+(c.extra||0),0))}</td><td class="n">${RM(sum('pay'))}</td><td></td><td></td></tr></tbody></table>`;
+}
+let pendingDel = null;
+$('caseWrap').addEventListener('click', async e => {
+  const b = e.target.closest('button[data-a]'); if (!b) return;
+  const c = cases.find(x=>x.id===b.dataset.id); if (!c) return;
+  if (b.dataset.a==='chk') upd(c, { checked: !c.checked, checkedDate: !c.checked ? today() : '' });
+  else if (b.dataset.a==='paid') upd(c, { paid: !c.paid, paidDate: !c.paid ? today() : '' });
+  else if (b.dataset.a==='edit') loadCase(c);
+  else {
+    if (pendingDel !== c.id) { pendingDel = c.id; b.textContent = 'Tap again'; setTimeout(()=>{ if(pendingDel===c.id){pendingDel=null; renderCases();} }, 3000); return; }
+    pendingDel = null; api('apiDelete', c.id).then(()=>{ cases = cases.filter(x=>x.id!==c.id); renderAll(); }).catch(err=>toast('Could not delete: '+err.message));
+  }
+});
+const csvQ = v => '"' + String(v ?? '').replace(/"/g,'""') + '"';
+async function saveFile(name, blob){
+  const url = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = url; a.download = name; a.target = '_blank'; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url), 60000);
+}
+$('cCsv').addEventListener('click', () => {
+  const rows = caseRows(); if (!rows.length) { toast('Nothing to download.'); return; }
+  const head = ['No','Type','Car plate','Policy holder','Issue date','Gross premium','Insurance','All comm %','Divided','Commission','Insurance total','Road tax','Road tax service','Total amount','Received','Date','Extra','Payout','Referrer','Referrer type','Checked','Paid','Expiry','Paid by','Remarks','Road tax expiry'];
+  const csv = [head, ...rows.map((c,i)=>[i+1,c.ptype,c.plate,c.holder,dmy(c.issueDate),c.gross,c.insurer,c.rate,(c.split||0)/100,c.comm,c.total,c.roadTax,c.rtFee?(c.rtSvc==='hard'?'Hard copy ':'Soft copy ')+c.rtFee:'',grandOf(c),c.received,dmy(c.recvDate),c.refType==='runner'?c.extra:'',c.pay,c.referrer,c.referrer?c.refType:'',c.checked?'yes '+dmy(c.checkedDate):'',c.paid?'yes '+dmy(c.paidDate):'',dmy(c.expiry),c.payer,c.notes,dmy(c.rtExpiry)])].map(a=>a.map(csvQ).join(',')).join('\n');
+  saveFile('Commission ' + ($('cMonth').value||'all') + '.csv', new Blob(['\ufeff'+csv], {type:'text/csv'}));
+});
+
+/* payouts */
+$('pMonth').addEventListener('input', renderPay);
+function renderPay(){
+  const m = $('pMonth').value;
+  const inM = cases.filter(c => (c.issueDate||'').startsWith(m));
+  const rows = inM.filter(c=>c.referrer);
+  const sum = (a,k) => a.reduce((s,c)=>s+(Number(c[k])||0),0);
+  $('pAll').textContent = RM(sum(inM,'all')); $('pTot').textContent = RM(sum(rows,'pay'));
+  $('pOwed').textContent = RM(sum(rows.filter(c=>!c.paid),'pay')); $('pPaid').textContent = RM(sum(rows.filter(c=>c.paid),'pay'));
+  if (!rows.length) { $('payWrap').innerHTML = `<p class="empty">No referrer cases issued in ${esc(monthName(m))}.</p>`; return; }
+  const by = {}; rows.forEach(c => (by[c.referrer] ||= []).push(c));
+  $('payWrap').innerHTML = Object.keys(by).sort((a,b)=>sum(by[b],'pay')-sum(by[a],'pay')).map(n => {
+    const rs = by[n], tot = sum(rs,'pay'), paid = sum(rs.filter(c=>c.paid),'pay'), pp = tot>0 ? paid/tot*100 : 0;
+    const runner = rs.some(c=>c.refType==='runner');
+    return `<div class="ref"><div class="hd"><div><h3>${esc(n)}</h3><small>${rs.length} case${rs.length>1?'s':''} · comm ${RM(sum(rs,'comm'))}${runner?' + extra '+RM(rs.filter(c=>c.refType==='runner').reduce((a,c)=>a+(c.extra||0),0)):''} = <b>${RM(tot)}</b></small></div>
+      <div class="acts"><button data-sp="${esc(n)}">Statement PDF</button><button data-st="${esc(n)}">Statement image</button><button data-tx="${esc(n)}">Copy for WhatsApp</button>${tot-paid>0.004?`<button class="pri" data-pay="${esc(n)}">Mark all paid</button>`:''}</div></div>
+      <div class="track"><i class="p" style="width:${pp}%"></i><i class="o" style="width:${100-pp}%"></i></div>
+      <small>Paid ${RM(paid)} · Owed <b style="color:var(--pink)">${RM(tot-paid)}</b>${rs.some(c=>!c.checked)?' · '+rs.filter(c=>!c.checked).length+' payment(s) not checked yet':''}</small></div>`;
+  }).join('');
+}
+$('payWrap').addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const m = $('pMonth').value, name = b.dataset.st ?? b.dataset.sp ?? b.dataset.tx ?? b.dataset.pay;
+  const rs = cases.filter(c => c.referrer===name && (c.issueDate||'').startsWith(m)).sort((a,c)=>(a.issueDate||'').localeCompare(c.issueDate||''));
+  if (b.dataset.tx != null) {
+    const tot = rs.reduce((a,c)=>a+(c.pay||0),0);
+    const txt = `Commission – ${monthName(m)}\n${name}\n\n` + rs.map((c,i)=>`${i+1}. ${dmy(c.issueDate)} ${c.holder||''}${c.plate?' ('+c.plate+')':''}\n   ${c.ptype} ${c.insurer||''} gross ${RM(c.gross)} × ${c.rate}% × ${c.split}% = ${RM(c.comm)}${c.refType==='runner'&&c.extra?` + extra ${RM(c.extra)}`:''}${c.paid?' (paid)':''}`).join('\n') + `\n\nTotal: ${RM(tot)}`;
+    try { await navigator.clipboard.writeText(txt); toast('Copied. Paste it into WhatsApp.'); }
+    catch {
+      const ta = document.createElement('textarea'); ta.value = txt; ta.style.cssText = 'position:fixed;left:0;top:0;opacity:0'; document.body.appendChild(ta); ta.select();
+      let ok = false; try { ok = document.execCommand('copy'); } catch(e){} ta.remove();
+      if (ok) toast('Copied. Paste it into WhatsApp.');
+      else window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank');
+    }
+  } else if (b.dataset.pay != null) {
+    for (const c of rs.filter(c=>!c.paid)) await upd(c, { paid: true, paidDate: today() });
+    toast('Marked as paid.');
+  } else if (b.dataset.st != null) statement(name, m, rs);
+  else if (b.dataset.sp != null) statementPdf(name, m, rs);
+});
+/* PDF */
+const num2 = n => (Number(n)||0).toLocaleString('en-MY',{minimumFractionDigits:2,maximumFractionDigits:2});
+function newPdf(orient){
+  const J = window.jspdf && window.jspdf.jsPDF;
+  if (!J) { toast('PDF maker did not load. Reload the page and try again.'); return null; }
+  const doc = new J({ orientation: orient, unit: 'mm', format: 'a4' });
+  if (typeof doc.autoTable !== 'function') { toast('PDF table tool did not load. Reload and try again.'); return null; }
+  return doc;
+}
+function pdfHead(doc, title, sub, who){
+  const W = doc.internal.pageSize.getWidth();
+  doc.setFillColor(223,241,247); doc.rect(0,0,W,34,'F');
+  doc.setTextColor(6,34,46); doc.setFont('helvetica','bold'); doc.setFontSize(20); doc.text(title, 14, 15);
+  doc.setFont('helvetica','normal'); doc.setFontSize(11); doc.setTextColor(74,100,112); doc.text(sub, 14, 22);
+  if (who) { doc.setFont('helvetica','bold'); doc.setFontSize(13); doc.setTextColor(6,34,46); doc.text(who, 14, 30); }
+}
+const tblStyle = { styles:{ font:'helvetica', fontSize:9, cellPadding:2, textColor:[6,34,46], lineColor:[196,221,230], lineWidth:0.1 },
+  headStyles:{ fillColor:[6,34,46], textColor:255, fontStyle:'bold' }, footStyles:{ fillColor:[255,46,126], textColor:255, fontStyle:'bold' },
+  alternateRowStyles:{ fillColor:[243,250,252] } };
+function pdfFoot(doc){
+  const n = doc.getNumberOfPages(), W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight();
+  for (let i=1;i<=n;i++){ doc.setPage(i); doc.setFontSize(8); doc.setTextColor(74,100,112); doc.text('Printed ' + dmy(today()) + '   Page ' + i + ' of ' + n, W-14, H-8, { align:'right' }); }
+}
+async function pdfSave(doc, name){ await saveFile(name.replace(/[^\p{L}\p{N} ._-]/gu,'').trim() + '.pdf', doc.output('blob')); }
+function statementPdf(name, m, rs){
+  const doc = newPdf('portrait'); if (!doc) return;
+  const runner = rs.some(c=>c.refType==='runner');
+  pdfHead(doc, 'Commission statement', monthName(m), name);
+  const head = ['No','Issue date','Policy holder','Type / plate / insurer','Gross (RM)','Rate','Comm. (RM)'].concat(runner?['Extra (RM)']:[]).concat(['Total (RM)']);
+  const body = rs.map((c,i)=>[i+1, dmy(c.issueDate), c.holder||'-', [c.ptype,c.plate,c.insurer].filter(Boolean).join(' / '), num2(c.gross), c.rate+'% x '+c.split+'%', num2(c.comm)]
+    .concat(runner?[c.refType==='runner'?num2(c.extra):'-']:[]).concat([num2(c.pay) + (c.paid?' (paid)':'')]));
+  const tot = rs.reduce((a,c)=>a+(c.pay||0),0);
+  const foot = [['','', rs.length + ' case' + (rs.length>1?'s':''), '', num2(rs.reduce((a,c)=>a+(c.gross||0),0)), '', num2(rs.reduce((a,c)=>a+(c.comm||0),0))]
+    .concat(runner?[num2(rs.filter(c=>c.refType==='runner').reduce((a,c)=>a+(c.extra||0),0))]:[]).concat(['RM ' + num2(tot)])];
+  const right = {}; for (let i=4;i<head.length;i++) if (i!==5) right[i] = { halign:'right' };
+  doc.autoTable({ ...tblStyle, startY: 42, head:[head], body, foot, columnStyles: right, showFoot:'lastPage' });
+  const paid = rs.filter(c=>c.paid).reduce((a,c)=>a+(c.pay||0),0);
+  const y = doc.lastAutoTable.finalY + 10;
+  doc.setFontSize(11); doc.setTextColor(6,34,46); doc.setFont('helvetica','bold');
+  doc.text('Total payable: RM ' + num2(tot), 14, y);
+  doc.setFont('helvetica','normal'); doc.setFontSize(10); doc.setTextColor(74,100,112);
+  doc.text('Paid RM ' + num2(paid) + '   Balance owed RM ' + num2(tot-paid), 14, y+6);
+  doc.text('Commission = gross premium x rate x share' + (runner ? '; extra = received - total amount.' : '.'), 14, y+12);
+  pdfFoot(doc); pdfSave(doc, 'Commission ' + name + ' ' + m);
+}
+$('cPdf').addEventListener('click', () => {
+  const rows = caseRows(); if (!rows.length) { toast('Nothing to download.'); return; }
+  const doc = newPdf('landscape'); if (!doc) return;
+  const m = $('cMonth').value, r = $('cRef').value;
+  pdfHead(doc, 'Commission cases', (m ? monthName(m) : 'All months') + (r ? '  ·  ' + r : ''), '');
+  const head = ['No','Type','Car plate','Policy holder','Issue date','Gross','Insurance','Rate','Comm.','Total amt','Received','Extra','Payout','Referrer','Checked','Paid'];
+  const body = rows.map((c,i)=>[i+1, c.ptype||'', c.plate||'', c.holder||'', dmy(c.issueDate), num2(c.gross), c.insurer||'', c.rate+'% x '+c.split+'%', num2(c.comm),
+    grandOf(c)!=null?num2(grandOf(c)):'', c.received!=null?num2(c.received):'', c.refType==='runner'?num2(c.extra):'', num2(c.pay), c.referrer||'', c.checked?'Yes':'No', c.paid?'Yes':'No']);
+  const s = k => rows.reduce((a,c)=>a+(Number(c[k])||0),0);
+  const foot = [['','', '', rows.length + ' cases', '', num2(s('gross')), '', '', num2(s('comm')), num2(rows.reduce((a,c)=>a+(grandOf(c)||0),0)), num2(s('received')), num2(rows.filter(c=>c.refType==='runner').reduce((a,c)=>a+(c.extra||0),0)), num2(s('pay')), '', '', '']];
+  const right = {}; [5,8,9,10,11,12].forEach(i => right[i] = { halign:'right' });
+  doc.autoTable({ ...tblStyle, styles:{ ...tblStyle.styles, fontSize:8 }, startY: 30, head:[head], body, foot, columnStyles: right, showFoot:'lastPage' });
+  pdfFoot(doc); pdfSave(doc, 'Commission cases ' + (m || 'all') + (r ? ' ' + r : ''));
+});
+
+async function statement(name, m, rs){
+  await document.fonts.ready.catch(()=>{});
+  const runner = rs.some(c=>c.refType==='runner');
+  const W = 1080, rowH = 78, H = 400 + rs.length*rowH + 210;
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const x = c.getContext('2d'); const ink='#06222e', ice='#dff1f7', pink='#ff2e7e', mute='#4a6470';
+  x.fillStyle='#fff'; x.fillRect(0,0,W,H); x.fillStyle=ice; x.fillRect(0,0,W,240);
+  x.fillStyle=ink; x.font='600 50px "Space Grotesk", sans-serif'; x.fillText('Commission statement', 60, 96);
+  x.font='500 28px Inter, sans-serif'; x.fillStyle=mute; x.fillText(monthName(m), 60, 144);
+  x.fillStyle=ink; x.font='600 36px Inter, sans-serif'; x.fillText(name, 60, 202);
+  const clip = (t,w) => { t=String(t||''); while (t && x.measureText(t).width > w) t = t.slice(0,-1); return t; };
+  let y = 300; x.font='600 21px Inter, sans-serif'; x.fillStyle=mute;
+  x.fillText('Date', 60, y); x.fillText('Policy holder', 210, y); x.textAlign='right';
+  x.fillText('Gross', 640, y); x.fillText('Comm.', 790, y); if (runner) x.fillText('Extra', 910, y); x.fillText('Total', 1020, y); x.textAlign='left';
+  y += 16; x.fillStyle=ink; x.fillRect(60,y,W-120,3); y += 8;
+  for (const r of rs) {
+    y += 34; x.font='500 23px Inter, sans-serif'; x.fillStyle=ink;
+    x.fillText(dmy(r.issueDate), 60, y); x.fillText(clip(r.holder||'-', 310), 210, y);
+    x.textAlign='right'; x.fillText(RM(r.gross).replace('RM ',''), 640, y); x.fillText(RM(r.comm).replace('RM ',''), 790, y);
+    if (runner) x.fillText(r.refType==='runner' ? RM(r.extra).replace('RM ','') : '-', 910, y);
+    x.font='600 23px Inter, sans-serif'; x.fillText(RM(r.pay).replace('RM ',''), 1020, y); x.textAlign='left';
+    x.font='400 19px Inter, sans-serif'; x.fillStyle=mute;
+    x.fillText(clip([r.ptype, r.plate, r.insurer, r.rate+'% × '+r.split+'%', r.paid?'paid':''].filter(Boolean).join(' · '), 560), 210, y+28);
+    y += rowH-34; x.fillStyle='#c4dde6'; x.fillRect(60,y,W-120,1);
+  }
+  const tot = rs.reduce((a,r)=>a+(r.pay||0),0);
+  y += 40; x.fillStyle=pink; x.fillRect(60,y,W-120,110);
+  x.fillStyle='#fff'; x.font='600 28px Inter, sans-serif'; x.fillText('Total', 90, y+66);
+  x.textAlign='right'; x.font='600 44px "Space Grotesk", sans-serif'; x.fillText(RM(tot), W-90, y+72); x.textAlign='left';
+  x.fillStyle=mute; x.font='400 20px Inter, sans-serif'; x.fillText(rs.length + ' case' + (rs.length>1?'s':'') + ' · issued ' + dmy(today()), 60, y+160);
+  const blob = await new Promise(r => c.toBlob(r, 'image/png'));
+  saveFile(('Commission ' + name + ' ' + m).replace(/[^\p{L}\p{N} ._-]/gu,'').trim() + '.png', blob);
+}
+
+/* renewals */
+$('rMonth').addEventListener('input', renderRen);
+function renderRen(){
+  const m = $('rMonth').value;
+  const insExp = c => c.expiry || (c.issueDate ? defExpiry(c.issueDate) : '');
+  const rows = cases.filter(c => insExp(c).startsWith(m) || (c.rtExpiry||'').startsWith(m))
+    .map(c => ({ c, ins: insExp(c).startsWith(m), rt: (c.rtExpiry||'').startsWith(m) }))
+    .sort((a,b)=>((a.ins?insExp(a.c):a.c.rtExpiry)||'').localeCompare((b.ins?insExp(b.c):b.c.rtExpiry)||''));
+  if (!rows.length) { $('renWrap').innerHTML = `<p class="empty">Nothing expiring in ${esc(monthName(m))}.</p>`; return; }
+  $('renWrap').innerHTML = `<table class="stack"><thead><tr><th>No</th><th>Insurance expiry</th><th>Road tax expiry</th><th>Car plate</th><th>Policy holder</th><th>Type / insurer</th><th class="n">Last gross</th><th class="n">Last road tax</th><th>Referrer</th></tr></thead><tbody>` +
+    rows.map(({c,ins,rt},i)=>`<tr><td>${i+1}</td><td>${ins?'<b>':''}${esc(dmy(insExp(c)))}${ins?'</b>':''}</td><td>${rt?'<b style="color:var(--pink)">':''}${esc(dmy(c.rtExpiry)||'—')}${rt?'</b>':''}</td><td>${esc(c.plate||'—')}</td><td>${esc(c.holder||'-')}</td><td>${esc([c.ptype,c.insurer].filter(Boolean).join(' · '))}</td><td class="n">${RM(c.gross)}</td><td class="n">${c.roadTax!=null?RM(c.roadTax):'—'}</td><td>${esc(c.referrer||'—')}</td></tr>`).join('') + `</tbody></table>`;
+}
+
+function renderAll(){
+  const names = refNames();
+  $('refList').innerHTML = cases.filter(c=>c.referrer && c.refType==='agent').map(c=>c.referrer).filter((n,i,a)=>a.indexOf(n)===i).sort().map(n=>`<option value="${esc(n)}">`).join('');
+  const cur = $('cRef').value;
+  $('cRef').innerHTML = '<option value="">All</option>' + names.map(n=>`<option${n===cur?' selected':''}>${esc(n)}</option>`).join('');
+  renderCases(); renderPay(); renderRen();
+}
+$('cMonth').value = thisMonth(); $('pMonth').value = thisMonth();
+{ const d = new Date(); d.setMonth(d.getMonth()+1); $('rMonth').value = ymd(d).slice(0,7); }
+renderAll(); refUI(); calc();
+
+boot();
+}
+</script>
+</body>
+</html>
