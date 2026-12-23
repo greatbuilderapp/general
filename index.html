@@ -678,7 +678,7 @@ $('form').addEventListener('submit', async e => {
     const all = [...files.receipt.map(f=>[f,'receipt']), ...files.roadtax.map(f=>[f,'roadtax']), ...files.policy.map(f=>[f,'policy'])];
     for (const [f,kind] of all) {
       if (f.size > 15*1024*1024) { toast(f.name + ' is too big to keep (over 15 MB).'); continue; }
-      try { status('Saving ' + f.name + '…'); const a = await api('apiSaveFile', f.name, f.type, await b64(f), kind); doc.files.push(a); } catch(err){ toast('Could not keep ' + f.name + ': ' + err.message); }
+      try { status('Saving ' + f.name + '…'); const a = await api('apiSaveFile', f.name, f.type, await b64(f), kind, {plate:c.plate||'', holder:c.holder||'', issueDate:c.issueDate||''}); doc.files.push(a); } catch(err){ toast('Could not keep ' + f.name + ': ' + err.message); }
     }
     status('');
     doc.id = id; await api('apiSave', doc);
