@@ -666,7 +666,7 @@ $('form').addEventListener('submit', async e => {
   const c = formCase();
   if (!c.issueDate || c.gross == null) { toast('Issue date and gross premium are needed.'); return; }
   if (c.refKind === 'AGENT' && !c.referrer) { toast("Type the agent's name."); $('agentName').focus(); return; }
-  const old = editId ? cases.find(x=>x.id===editId) : null;
+  const normP = p => String(p||'').replace(/\s+/g,'').toUpperCase(); if (!editId && c.plate) { const dup = cases.find(x => normP(x.plate)===normP(c.plate) && x.issueDate===c.issueDate); if (dup && !confirm('This case already exists (' + c.plate + ', ' + (dup.holder||'') + ', issued ' + c.issueDate + '). Save another copy anyway?')) return; } const old = editId ? cases.find(x=>x.id===editId) : null;
   const o = compute({ ...c, split: old && old.referrer && old.split > 0 ? old.split : null });
   const doc = { ...c, rate: o.rate, split: o.split, all: o.all, comm: o.comm, extra: o.extra, pay: o.pay, grand: o.grand,
     paid: old ? !!old.paid : false, paidDate: old ? (old.paidDate||'') : '', checkedDate: c.checked ? (old && old.checkedDate || today()) : '',
